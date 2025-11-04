@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío de Humanización Keralty</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración para usar la fuente Inter y colores profesionales -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Un fondo gris claro profesional */
+        }
+        /* Colores primarios (inspirados en la paleta corporativa y profesional) */
+        .color-keralty-blue { background-color: #0077c8; }
+        .text-keralty-blue { color: #0077c8; }
+        .border-keralty-blue { border-color: #0077c8; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="w-full max-w-xl bg-white shadow-2xl rounded-xl p-8 transition-all duration-300">
+        <!-- Título y Estado del Quiz -->
+        <h1 class="text-3xl font-extrabold text-center text-keralty-blue mb-2">Desafío Humanización Keralty</h1>
+        <p class="text-center text-gray-600 mb-8">Pon a prueba tu actitud de servicio basada en nuestros valores.</p>
+
+        <div id="quiz-container">
+            <!-- La pregunta se inyectará aquí -->
+            <div id="question-card" class="bg-blue-50 p-6 rounded-lg shadow-inner mb-6 transition-opacity duration-500">
+                <p id="question-text" class="text-lg font-semibold text-gray-800 mb-4"></p>
+            </div>
+
+            <!-- Las opciones de respuesta se inyectarán aquí -->
+            <div id="options-container" class="space-y-4">
+                <!-- Ejemplo de opción (se generará dinámicamente) -->
+                <!-- <button class="w-full text-left p-4 bg-white border border-gray-300 rounded-lg hover:bg-keralty-blue hover:text-white transition duration-200 shadow-sm"></button> -->
+            </div>
+
+            <!-- Contenedor para mensajes y puntuación -->
+            <div id="feedback-container" class="mt-6 p-4 rounded-lg text-center font-medium opacity-0 transition-opacity duration-300"></div>
+
+            <button id="next-button" class="w-full mt-6 color-keralty-blue text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition duration-200 shadow-md" style="display: none;">
+                Siguiente Escenario
+            </button>
+        </div>
+
+        <!-- Pantalla de Resultados Finales -->
+        <div id="results-screen" class="hidden text-center">
+            <h2 id="final-score-title" class="text-4xl font-extrabold text-green-600 mb-4"></h2>
+            <p id="final-score-text" class="text-xl text-gray-700 mb-6"></p>
+
+            <div id="humanization-message" class="bg-gray-100 p-4 rounded-lg mb-6">
+                <p class="text-lg font-semibold text-gray-800">Principios Clave Reforzados:</p>
+                <ul class="list-disc list-inside text-left mx-auto max-w-xs mt-2 text-gray-600">
+                    <li>Actitud de Servicio</li>
+                    <li>Trato Digno y Empático</li>
+                    <li>Generar Valor Agregado</li>
+                </ul>
+            </div>
+
+            <button onclick="restartQuiz()" class="bg-gray-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-600 transition duration-200 shadow-md">
+                Reiniciar Desafío
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Definición de las preguntas, opciones y la respuesta correcta
+        // Los escenarios están basados en los principios de la Política de Humanización Keralty (Respeto, Bienestar, Experiencia).
+        const quizData = [
+            {
+                // Valor: Respeto y Tolerancia ("Soy tolerante... sin condenarlos.")
+                question: "¿Cómo actúas cuando un compañero comete un error grave en un proyecto que te afecta directamente?",
+                options: [
+                    { text: "Lo señalas en una reunión grupal para que asuma su responsabilidad.", isCorrect: false, feedback: "La Política de Humanización promueve la tolerancia y la no condena, lo cual se logra mejor en privado." },
+                    { text: "Hablas con él en privado para entender la causa del error y buscar soluciones juntos.", isCorrect: true, feedback: "¡Correcto! Esto refleja Respeto y Tolerancia, buscando la comprensión y la solución de manera privada y constructiva." },
+                    { text: "Ignoras el error y rehaces su trabajo para evitar un conflicto.", isCorrect: false, feedback: "Ignorar el problema no aborda la causa raíz. El enfoque humanizado implica la colaboración y la co-creación de soluciones." }
+                ]
+            },
+            {
+                // Valor: Bienestar ("Ayudo, cuido, protejo... a quien lo necesita.")
+                question: "Ves a un usuario (cliente o paciente) visiblemente angustiado en un área de la clínica o la oficina que no es tu proceso. ¿Cuál es tu mejor acción?",
+                options: [
+                    { text: "Le indicas de lejos a dónde debe ir, asumiendo que ya conoce la ruta.", isCorrect: false, feedback: "Esto es una respuesta mecánica. El principio de Bienestar exige una ayuda desinteresada y activa ('Ayudo, cuido')." },
+                    { text: "Te detienes, le ofreces una escucha activa y lo acompañas hasta la persona o el lugar correcto, sin importar tu tarea inmediata.", isCorrect: true, feedback: "¡Excelente! Este es un reflejo directo del Bienestar y la Solidaridad, brindando ayuda, cuidado y fortaleza de manera desinteresada." },
+                    { text: "Llamas a la persona responsable de esa área y le pides que se acerque.", isCorrect: false, feedback: "Aunque es útil, delegar inmediatamente puede no proporcionar el acompañamiento y la tranquilidad que el usuario angustiado necesita en ese momento." }
+                ]
+            },
+            {
+                // Valor: Experiencia ("Doy lo mejor de mí... Genero siempre valor agregado.")
+                question: "Al finalizar una interacción de servicio, el usuario confirma que su necesidad fue resuelta (ej. 'Ya tengo mi cita'). ¿Cómo aplicas el 'Valor Agregado'?",
+                options: [
+                    { text: "Simplemente le das las gracias y cierras el registro de atención.", isCorrect: false, feedback: "Esto es cumplir la función, pero no generar 'valor agregado' o sorprender en la experiencia." },
+                    { text: "Le ofreces un recurso proactivo (un folleto digital, un resumen de pasos siguientes) y le preguntas cómo se siente con la solución.", isCorrect: true, feedback: "¡Correcto! Generar valor agregado es ir más allá, cualificando la interacción para la tranquilidad y la mejor experiencia del usuario, resaltando el SER." },
+                    { text: "Le preguntas si quiere calificar tu servicio de 1 a 5.", isCorrect: false, feedback: "Aunque la calificación es importante, el valor agregado debe ser una acción concreta que mejore su experiencia, no solo un intento de medirla." }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let quizCompleted = false;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const nextButton = document.getElementById('next-button');
+        const resultsScreen = document.getElementById('results-screen');
+        const quizContainer = document.getElementById('quiz-container');
+        const finalScoreTitle = document.getElementById('final-score-title');
+        const finalScoreText = document.getElementById('final-score-text');
+
+        // Función para codificar la lógica de reintento para backoff (aunque no usamos fetch/API, se mantiene la estructura por buenas prácticas de desarrollo)
+        const exponentialBackoff = async (fn, maxRetries = 5, delay = 1000) => {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    return await fn();
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay * (2 ** i)));
+                }
+            }
+        };
+
+        function loadQuestion() {
+            if (quizCompleted) return;
+
+            // Reiniciar estado visual
+            optionsContainer.innerHTML = '';
+            feedbackContainer.classList.add('opacity-0');
+            nextButton.style.display = 'none';
+
+            if (currentQuestionIndex < quizData.length) {
+                const currentQuestion = quizData[currentQuestionIndex];
+                questionText.textContent = `Escenario ${currentQuestionIndex + 1}: ${currentQuestion.question}`;
+
+                // Carga de opciones
+                currentQuestion.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option.text;
+                    button.className = 'w-full text-left p-4 bg-white border border-gray-300 rounded-xl hover:bg-blue-100 transition duration-200 shadow-sm text-gray-700 font-medium disabled:opacity-75 disabled:cursor-not-allowed';
+                    button.onclick = () => checkAnswer(option, button);
+                    button.dataset.index = index;
+                    optionsContainer.appendChild(button);
+                });
+            } else {
+                showResults();
+            }
+        }
+
+        function checkAnswer(selectedOption, clickedButton) {
+            // Deshabilitar todos los botones una vez que se selecciona una respuesta
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                button.classList.remove('hover:bg-blue-100');
+            });
+
+            feedbackContainer.classList.remove('opacity-0', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+            
+            if (selectedOption.isCorrect) {
+                score++;
+                clickedButton.classList.remove('bg-white', 'border-gray-300');
+                clickedButton.classList.add('bg-green-500', 'text-white', 'shadow-lg');
+                feedbackContainer.classList.add('bg-green-100', 'text-green-700');
+                feedbackContainer.textContent = `¡Respuesta Humanizada! ${selectedOption.feedback}`;
+            } else {
+                clickedButton.classList.remove('bg-white', 'border-gray-300');
+                clickedButton.classList.add('bg-red-500', 'text-white', 'shadow-lg');
+                feedbackContainer.classList.add('bg-red-100', 'text-red-700');
+                feedbackContainer.textContent = `Incorrecto. ${selectedOption.feedback}`;
+                
+                // Resaltar la respuesta correcta
+                const correctOptionIndex = quizData[currentQuestionIndex].options.findIndex(opt => opt.isCorrect);
+                const correctButton = optionsContainer.querySelector(`[data-index="${correctOptionIndex}"]`);
+                if (correctButton) {
+                    correctButton.classList.add('bg-green-200', 'text-green-800', 'border-green-400', 'shadow-md');
+                }
+            }
+            
+            feedbackContainer.classList.remove('opacity-0');
+            nextButton.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizCompleted = true;
+            quizContainer.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            const totalQuestions = quizData.length;
+            const percentage = Math.round((score / totalQuestions) * 100);
+
+            finalScoreTitle.textContent = `¡Tu Puntuación: ${score} / ${totalQuestions}!`;
+
+            if (percentage === 100) {
+                finalScoreText.textContent = "¡Felicidades! Has demostrado una comprensión sobresaliente de nuestros principios de humanización. Eres un verdadero ejemplo del SER Keralty.";
+                finalScoreTitle.classList.remove('text-red-600', 'text-yellow-600');
+                finalScoreTitle.classList.add('text-green-600');
+            } else if (percentage >= 50) {
+                finalScoreText.textContent = "¡Bien hecho! Tienes una buena base. Repasa los principios de Tolerancia y Valor Agregado para potenciar aún más tu servicio.";
+                finalScoreTitle.classList.remove('text-red-600', 'text-green-600');
+                finalScoreTitle.classList.add('text-yellow-600');
+            } else {
+                finalScoreText.textContent = "Gracias por participar. Te invitamos a revisar la Política de Humanización. Recuerda que el SER Humanizado es nuestro eje transformador.";
+                finalScoreTitle.classList.remove('text-green-600', 'text-yellow-600');
+                finalScoreTitle.classList.add('text-red-600');
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizCompleted = false;
+            resultsScreen.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Inicialización de Eventos y Carga
+        nextButton.onclick = nextQuestion;
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
